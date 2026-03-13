@@ -84,6 +84,14 @@ def callback_message(callback, message):
     if callback.data == 'search on filmsname':
         film = bot.send_message(message.from_user.id, 'Введите название фильма/сериала')
         otvet = get_search_on_filmsname(film)
+        if otvet:
+            bot.send_photo(
+                chat_id=message.chat.id,
+                photo = otvet[7],
+            )
+            bot.send_message(message.from_user.id, f'Фильм: {otvet[0]}\nОписание: {otvet[1]}\nРейтинг Кинопоиск: {otvet[2]}\n'
+                                                   f'Рейтинг IMDB{otvet[3]}\nГод: {otvet[4]}\n'
+                                                   f'Жанр: {otvet[5]}\nРазрешен к просмотру с {otvet[6]} лет')
         pass
     elif callback.data == 'search on range':
         pass
