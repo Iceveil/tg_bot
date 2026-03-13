@@ -19,7 +19,21 @@ def get_search_on_filmsname( filmname: str ):
         response = requests.get(url, headers=headers)
         if response.status_code == 200:
             result = response.json()
+            film_name = result['docs'][0]["name"]
+            description = result['docs'][0]['description']
+            rate_kp = result['docs'][0]['rating']['kp']
+            rate_imdb = result['docs'][0]['rating']['imdb']
+            year_produce = result['docs'][0]['year']
+            genre_lst = []
+            for name in  result['docs'][0]['genres']:
+                genre = name['name']
+                genre_lst.append(genre)
+            agerating = result['docs'][0]['ageRating']
+            poster_url = result['docs'][0]['poster']['url']
+            return_list = [film_name, description, rate_kp, rate_imdb, year_produce, genre_lst, agerating, poster_url]
             print(json.dumps(result, indent=4, ensure_ascii=False))
+            return return_list
+
         else:
             print(f'Произошла ошибка {response.status_code}')
     except requests.exceptions.RequestException as e:
@@ -27,4 +41,5 @@ def get_search_on_filmsname( filmname: str ):
 
 
 
-get_search_on_filmsname('Интерстеллар')
+
+print(get_search_on_filmsname('Интерстеллар'))
