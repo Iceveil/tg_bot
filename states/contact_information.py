@@ -7,3 +7,4 @@ class UserInfoState(StatesGroup):
     country = State()
     city = State()
     phone_number = State()
+    make_choice = State()

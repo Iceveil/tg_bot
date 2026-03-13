@@ -75,7 +75,7 @@ def cancel_survey(message: Message):
 
 
 
-@bot.message_handler(content_types=None, state=None)
+@bot.message_handler(content_types=None, state=UserInfoState.make_choice)
 def choice(message: Message) -> None:
     bot.reply_to(message, 'Выберете действие', reply_markup=movie_search_keyboard)
 

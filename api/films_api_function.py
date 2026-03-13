@@ -37,8 +37,3 @@ def get_search_on_filmsname( filmname: str ):
             print(f'Произошла ошибка {response.status_code}')
     except requests.exceptions.RequestException as e:
         print(f'Произошла ошибка {e}')
-
-
-
-
-print(get_search_on_filmsname('Интерстеллар'))
