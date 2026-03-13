@@ -31,7 +31,6 @@ def get_search_on_filmsname( filmname: str ):
             agerating = result['docs'][0]['ageRating']
             poster_url = result['docs'][0]['poster']['url']
             return_list = [film_name, description, rate_kp, rate_imdb, year_produce, genre_lst, agerating, poster_url]
-            print(json.dumps(result, indent=4, ensure_ascii=False))
             return return_list
 
         else:
