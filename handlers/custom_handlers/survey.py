@@ -1,8 +1,10 @@
+from api.films_api_function import get_search_on_filmsname
 from keyboards.reply.contact import request_contact
 from loader import bot
 from states.contact_information import UserInfoState
 from telebot.types import Message
 from keyboards.inline import movie_search_keyboard
+from api import *
 
 @bot.message_handler(commands=['survey'], state=None)
 def survey(message: Message) -> None:
@@ -78,8 +80,10 @@ def choice(message: Message) -> None:
     bot.reply_to(message, 'Выберете действие', reply_markup=movie_search_keyboard)
 
 @bot.callback_query_handler(func=lambda callback: True)
-def callback_message(callback):
+def callback_message(callback, message):
     if callback.data == 'search on filmsname':
+        film = bot.send_message(message.from_user.id, 'Введите название фильма/сериала')
+        otvet = get_search_on_filmsname(film)
         pass
     elif callback.data == 'search on range':
         pass
