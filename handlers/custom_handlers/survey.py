@@ -77,3 +77,15 @@ def cancel_survey(message: Message):
 def choice(message: Message) -> None:
     bot.reply_to(message, 'Выберете действие', reply_markup=movie_search_keyboard)
 
+@bot.callback_query_handler(func=lambda callback: True)
+def callback_message(callback):
+    if callback.data == 'search on filmsname':
+        pass
+    elif callback.data == 'search on range':
+        pass
+    elif callback.data == 'search with low budget':
+        pass
+    elif callback.data == 'search with high budget':
+        pass
+    elif callback.data == 'history':
+        pass
