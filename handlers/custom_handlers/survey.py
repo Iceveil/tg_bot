@@ -91,7 +91,7 @@ def callback_message(callback, message):
             )
             bot.send_message(message.from_user.id, f'Фильм: {otvet[0]}\nОписание: {otvet[1]}\nРейтинг Кинопоиск: {otvet[2]}\n'
                                                    f'Рейтинг IMDB{otvet[3]}\nГод: {otvet[4]}\n'
-                                                   f'Жанр: {otvet[5]}\nРазрешен к просмотру с {otvet[6]} лет')
+                                                   f'Жанр: { ','.join(otvet[5])}\nРазрешен к просмотру с {otvet[6]} лет')
         pass
     elif callback.data == 'search on range':
         pass
