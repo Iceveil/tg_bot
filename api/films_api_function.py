@@ -1,5 +1,3 @@
-from http.client import responses
-
 import requests
 import logging
 from typing import List,Dict,Optional,Any
@@ -13,12 +11,12 @@ BASE_URL = 'https://api.poiskkino.dev'
 
 def get_search_on_filmsname( filmname: str ):
     search_query = filmname
-    url = f'{BASE_URL}/v1.4/movie?name={search_query}'
+    url = f'{BASE_URL}/v1.4/movie/search?query={search_query}'
     headers = {'X-API-KEY': f'{API_KEY}'}
-    params = {'query': search_query}
+
 
     try:
-        response = requests.get(url, params=params, headers=headers)
+        response = requests.get(url, headers=headers)
         if response.status_code == 200:
             result = response.json()
             print(json.dumps(result, indent=4, ensure_ascii=False))
