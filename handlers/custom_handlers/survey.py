@@ -2,8 +2,9 @@ from keyboards.reply.contact import request_contact
 from loader import bot
 from states.contact_information import UserInfoState
 from telebot.types import Message
+from keyboards.inline import movie_search_keyboard
 
-@bot.message_handler(commands=['survey'])
+@bot.message_handler(commands=['survey'], state=None)
 def survey(message: Message) -> None:
     bot.set_state(message.from_user.id, UserInfoState.name, message.chat.id)
     bot.send_message(message.from_user.id, f'Привет, {message.from_user.username}. Введи своё имя ')
@@ -30,7 +31,7 @@ def get_age(message: Message) -> None:
             data['age'] = message.text
 
     else:
-        bot.send_message(message.from_user.id, "Возраст должен быть цифрой от 7 до 150 лет")
+        bot.send_message(message.from_user.id, "Возраст должен быть цифрой от 0 до 150 лет")
 
 @bot.message_handler(state = UserInfoState.country)
 def get_country(message: Message) -> None:
@@ -62,3 +63,17 @@ def get_contact(message: Message) -> None:
         bot.send_message(message.from_user.id, text)
     else:
         bot.send_message(message.from_user.id, 'Чтобы отправить контактную информацию, нажми кнопку')
+    bot.delete_state(message.from_user.id, message.chat.id)
+
+
+@bot.message_handler(commands=['cancel'])
+def cancel_survey(message: Message):
+    bot.delete_state(message.from_user.id, message.chat.id)
+    bot.send_message(message.from_user.id, "Опрос отменён.")
+
+
+
+@bot.message_handler(content_types=None, state=None)
+def choice(message: Message) -> None:
+    bot.reply_to(message, 'Выберете действие', reply_markup=movie_search_keyboard)
+
