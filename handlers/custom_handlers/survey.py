@@ -1,10 +1,9 @@
-from api.films_api_function import get_search_on_filmsname
 from loader import bot
 from states.information import UserInfoState
 from telebot.types import Message
 from keyboards.inline import movie_search_keyboard
 from keyboards.reply import start_bot_button
-from api import *
+from api.films_api_function import *
 
 
 @bot.message_handler(commands=['start'])
