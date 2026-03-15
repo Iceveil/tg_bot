@@ -34,18 +34,18 @@ def choice(message: Message):
 
 
 
-@bot.callback_query_handler(func=lambda call: call.data == 'search on filmsname')
+@bot.callback_query_handler(func=lambda call: call.data == 'search on filmsname', state=UserInfoState.make_choice)
 def callback_message(call):
         film = bot.send_message(call.message.chat.id, 'Введите название фильма/сериала')
-        otvet = get_search_on_filmsname(film)
-        if otvet:
+        data = get_search_on_filmsname(film)
+        if data:
             bot.send_photo(
                 chat_id=call.chat.id,
-                photo = otvet[7],
+                photo = data[7],
             )
-            bot.send_message(call.chat.id, f'Фильм: {otvet[0]}\nОписание: {otvet[1]}\nРейтинг Кинопоиск: {otvet[2]}\n'
-                                                   f'Рейтинг IMDB{otvet[3]}\nГод: {otvet[4]}\n'
-                                                   f'Жанр: { ','.join(otvet[5])}\nРазрешен к просмотру с {otvet[6]} лет')
+            bot.send_message(call.chat.id, f'Фильм: {data[0]}\nОписание: {data[1]}\nРейтинг Кинопоиск: {data[2]}\n'
+                                                   f'Рейтинг IMDB{data[3]}\nГод: {data[4]}\n'
+                                                   f'Жанр: { ','.join(data[5])}\nРазрешен к просмотру с {data[6]} лет')
     #     pass
     # elif callback.data == 'search on range':
     #     pass
