@@ -16,7 +16,6 @@ else:
 DEFAULT_COMMANDS = (
     ("start", "Запустить бота"),
     ("help", "Вывести справку"),
-    ("survey", "Опрос"),
     ('make_choice', 'выбрать действие')
 )
 
