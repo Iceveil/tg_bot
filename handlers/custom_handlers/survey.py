@@ -45,6 +45,8 @@ def callback_message(call):
             bot.send_message(call.chat.id, f'Фильм: {data[0]}\nОписание: {data[1]}\nРейтинг Кинопоиск: {data[2]}\n'
                                                    f'Рейтинг IMDB{data[3]}\nГод: {data[4]}\n'
                                                    f'Жанр: { ','.join(data[5])}\nРазрешен к просмотру с {data[6]} лет')
+        else:
+            bot.send_message(call.chat.id, 'Фильм/сериал не найден :(')
     #     pass
     # elif callback.data == 'search on range':
     #     pass
