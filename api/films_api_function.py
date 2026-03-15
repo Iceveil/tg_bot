@@ -40,7 +40,8 @@ BASE_URL = 'https://api.poiskkino.dev'
 
 
 def search_movie_by_rating(first_number: str, second_number: str):
-    url = f'{BASE_URL}/v1.4/movie?rating.imdb={first_number}-{second_number}'
+    search_query = f'{first_number}-{second_number}'
+    url = f'{BASE_URL}/v1.4/movie?rating.imdb={search_query}'
     headers = {'X-API-KEY': f'{API_KEY}'}
     try:
         response = requests.get(url, headers=headers)
