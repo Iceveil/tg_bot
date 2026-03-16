@@ -8,4 +8,5 @@ def search_film() -> InlineKeyboardMarkup:
     markup.add(InlineKeyboardButton('Поиск фильмов/сериалов с низким бюджетом', search_film=True,  callback_data='search with low budget'))
     markup.add(InlineKeyboardButton('Поиск фильмов/сериалов с высоким бюджетом', search_film=True, callback_data='search with high budget'))
     markup.add(InlineKeyboardButton('История запросов и поиска', search_film=True, callback_data='history'))
+    markup.add(InlineKeyboardButton('Вернуться в меню', search_film = True, callback_data='back to main'))
     return markup

@@ -1,16 +1,17 @@
 from loader import bot
 from states.information import UserInfoState
 from telebot.types import Message
-from keyboards.inline import movie_search_keyboard
-from keyboards.reply import start_bot_button
+from keyboards.inline.movie_search_keyboard import search_film
+from keyboards.reply.start_bot_button import start_bot
 from api.films_api_function import *
 
 
-@bot.message_handler(commands=['start,hello, privet, старт, привет, запустить'])
+@bot.message_handler(commands=['start','hello', 'privet', 'старт', 'привет', 'запустить'])
+@bot.message_handler(func=lambda message: message.text == "Старт")
 def start_command(message: Message):
     bot.send_message(message.chat.id, 'Привет, я бот для поиска фильмов!\n'
                                       'Нажми на кнопку ниже, чтобы начать!',
-                     reply_markup=start_bot_button)
+                     reply_markup=start_bot)
     bot.set_state(message.from_user.id, UserInfoState.started, message.chat.id)
 
 
@@ -28,7 +29,7 @@ def block_before_start(message: Message):
 @bot.message_handler(func=lambda message: message.text == "Выберете действие",
                    state=UserInfoState.started)
 def choice(message: Message):
-    bot.reply_to(message, 'Выберете действие', reply_markup=movie_search_keyboard)
+    bot.reply_to(message, 'Выберете действие', reply_markup=search_film())
     bot.set_state(message.from_user.id, UserInfoState.make_choice, message.chat.id)
 
 
