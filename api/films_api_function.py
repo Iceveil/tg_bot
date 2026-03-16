@@ -3,10 +3,8 @@ import logging
 from typing import List,Dict,Optional,Any
 from datetime import datetime
 import json
-from config_data.config import API_KEY
+from config_data.config import API_KEY, BASE_URL
 
-
-BASE_URL = 'https://api.poiskkino.dev'
 
 
 def get_search_on_filmsname( filmname: str ):
@@ -47,7 +45,7 @@ def search_movie_by_rating(first_number: str, second_number: str):
         response = requests.get(url, headers=headers)
         if response.status_code == 200:
             data = response.json()
-            print(data)
+            return data
 
         else:
             print(f'Произошла ошибка {response.status_code}')

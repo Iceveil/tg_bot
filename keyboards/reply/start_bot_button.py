@@ -1,5 +1,4 @@
 from telebot.types import ReplyKeyboardMarkup, KeyboardButton
-from handlers import default_handlers
 
 
 def start_bot() -> ReplyKeyboardMarkup:
