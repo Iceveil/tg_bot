@@ -6,7 +6,7 @@ from keyboards.reply import start_bot_button
 from api.films_api_function import *
 
 
-@bot.message_handler(commands=['start'])
+@bot.message_handler(commands=['start,hello, privet, старт, привет, запустить'])
 def start_command(message: Message):
     bot.send_message(message.chat.id, 'Привет, я бот для поиска фильмов!\n'
                                       'Нажми на кнопку ниже, чтобы начать!',
