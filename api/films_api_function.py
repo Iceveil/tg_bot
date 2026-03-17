@@ -9,6 +9,7 @@ import pprint
 
 
 def get_search_on_filmsname( filmname: str ):
+    """Функция поиска фильмов и сериалов по названию"""
     search_query = filmname
     url = f'{BASE_URL}/v1.4/movie/search?query={search_query}'
     headers = {'X-API-KEY': f'{API_KEY}'}
@@ -39,6 +40,7 @@ def get_search_on_filmsname( filmname: str ):
 
 
 def search_movie_by_rating(first_number: str, second_number: str):
+    """Функция, выполняющая запрос по фильмам и сериалам на основании введённого рейтинга пользователем"""
     search_query = f'{first_number}-{second_number}'
     url = f'{BASE_URL}/v1.4/movie?rating.kp={search_query}'
     headers = {'X-API-KEY': f'{API_KEY}'}
@@ -46,7 +48,7 @@ def search_movie_by_rating(first_number: str, second_number: str):
         response = requests.get(url, headers=headers)
         if response.status_code == 200:
             data = response.json()
-            pprint.pprint(data)
+            # pprint.pprint(data)
             return data
 
         else:
@@ -54,7 +56,23 @@ def search_movie_by_rating(first_number: str, second_number: str):
     except requests.exceptions.RequestException as e:
         print(f'Произошла ошибка {e}')
 
-search_movie_by_rating('8', '10')
+#search_movie_by_rating('8', '10')
 
 
 def search_movie_by_lowbudget():
+    """Функция, выполняющая запрос по фильмам и сериалам ,бюджет которых меньше 100_000 долларов"""
+    search_query = f'budget.value=1000-100000'
+    url = f'{BASE_URL}/v1.4/movie?{search_query}'
+    headers = {'X-API-KEY': f'{API_KEY}'}
+    try:
+        response = requests.get(url,headers=headers)
+        if response.status_code == 200:
+            data = response.json()
+            pprint.pprint(data)
+            return data
+        else:
+            print(f'Произошла ошибка {response.status_code}')
+    except requests.exceptions.RequestException as e:
+        print(f'Произошла ошибка {e}')
+
+search_movie_by_lowbudget()
