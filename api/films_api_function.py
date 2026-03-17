@@ -4,6 +4,7 @@ from typing import List,Dict,Optional,Any
 from datetime import datetime
 import json
 from config_data.config import API_KEY, BASE_URL
+import pprint
 
 
 
@@ -39,12 +40,13 @@ def get_search_on_filmsname( filmname: str ):
 
 def search_movie_by_rating(first_number: str, second_number: str):
     search_query = f'{first_number}-{second_number}'
-    url = f'{BASE_URL}/v1.4/movie?rating.imdb={search_query}'
+    url = f'{BASE_URL}/v1.4/movie?rating.kp={search_query}'
     headers = {'X-API-KEY': f'{API_KEY}'}
     try:
         response = requests.get(url, headers=headers)
         if response.status_code == 200:
             data = response.json()
+            pprint.pprint(data)
             return data
 
         else:
@@ -53,3 +55,6 @@ def search_movie_by_rating(first_number: str, second_number: str):
         print(f'Произошла ошибка {e}')
 
 search_movie_by_rating('8', '10')
+
+
+def search_movie_by_lowbudget():

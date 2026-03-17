@@ -2,24 +2,35 @@ from loader import bot
 from states.information import UserInfoState
 from telebot.types import Message
 from keyboards.inline.movie_search_keyboard import search_film
-from keyboards.reply.start_bot_button import start_bot
 from api.films_api_function import *
 
 
-@bot.message_handler(commands=['start','hello', 'privet', 'старт', 'привет', 'запустить'])
-def start_command(message: Message):
-    bot.send_message(message.chat.id, 'Привет, я бот для поиска фильмов!\n'
-                                      'Нажми на кнопку ниже, чтобы начать!',
-                     reply_markup=start_bot())
-    bot.set_state(message.from_user.id, UserInfoState.started, message.chat.id)
+@bot.message_handler(
+    func=lambda message: (
+            message.text.strip().lower() in ['start', 'hello', 'privet', 'старт', 'привет', 'запустить']
+            or (message.text.startswith('/') and message.text[1:].lower() in ['start', 'hello', 'privet', 'старт',
+                                                                              'привет', 'запустить'])
+    )
+)
+def start_and_choice(message: Message):
+    try:
+        bot.send_message(message.chat.id, '<b>Привет, я бот для поиска фильмов!</b>\n', parse_mode='HTML')
+        bot.set_state(message.from_user.id, UserInfoState.make_choice, message.chat.id)
 
+        keyboard = search_film()
+        if not keyboard:
+            bot.send_message(message.chat.id, "Ошибка: клавиатура не загружена!")
+            return
 
-
-@bot.message_handler(func=lambda message: message.text.strip() == "СТАРТ",
-                   state=UserInfoState.started)
-def choice(message: Message):
-    bot.set_state(message.from_user.id, UserInfoState.make_choice, message.chat.id)
-    bot.reply_to(message, 'Выберете действие', reply_markup=search_film())
+        bot.send_message(
+            message.chat.id,
+            '<b>Выберете действие</b>',
+            reply_markup=keyboard,
+            parse_mode='HTML'
+        )
+    except Exception as e:
+        bot.send_message(message.chat.id, f"Произошла ошибка: {e}")
+        print(f"[ERROR] {e}")
 
 
 
@@ -29,6 +40,7 @@ def callback_message(call):
         chat_id = call.message.chat.id if call.message else call.from_user.id
         bot.send_message(call.message.chat.id, 'Введите название фильма/сериала')
         bot.set_state(call.from_user.id, UserInfoState.waiting_film_name, chat_id)
+
     except Exception as e:
         bot.send_message(call.from_user.id, f"Ошибка: {e}")
 
@@ -52,6 +64,7 @@ def handle_film_name(message: Message):
                                                    f'<b>Рейтинг IMDB:</b> {data[3]}\n<b>Год</b>: {data[4]}\n'
                                                    f'<b>Жанр:</b> { ', '.join(data[5])}\n<b>Разрешен к просмотру с {data[6]} лет</b>',
                              parse_mode='HTML')
+
         else:
             bot.send_message(message.chat.id, 'Фильм/сериал не найден :(')
     except Exception as e:
