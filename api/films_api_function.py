@@ -59,7 +59,7 @@ def search_movie_by_rating(first_number: str, second_number: str):
 #search_movie_by_rating('8', '10')
 
 
-def search_movie_by_lowbudget():
+def search_movie_by_low_budget():
     """Функция, выполняющая запрос по фильмам и сериалам ,бюджет которых меньше 100_000 долларов"""
     search_query = f'budget.value=1000-100000'
     url = f'{BASE_URL}/v1.4/movie?{search_query}'
@@ -75,4 +75,20 @@ def search_movie_by_lowbudget():
     except requests.exceptions.RequestException as e:
         print(f'Произошла ошибка {e}')
 
-search_movie_by_lowbudget()
+
+def search_movie_by_high_budget():
+    """Функция, выполняющая запрос по фильмам и сериалам ,бюджет которых больше 100_000_000 долларов"""
+    search_query = f'budget.value=100000000-1000000000'
+    url = f'{BASE_URL}/v1.4/movie?{search_query}'
+    headers = {'X-API-KEY': f'{API_KEY}'}
+    try:
+        response = requests.get(url, headers=headers)
+        if response.status_code == 200:
+            data = response.json()
+            pprint.pprint(data)
+            return data
+        else:
+            print(f'Произошла ошибка {response.status_code}')
+    except requests.exceptions.RequestException as e:
+        print(f'Произошла ошибка {e}')
+
