@@ -22,9 +22,7 @@ class SearchHistory:
     """Модель истории поиска фильмов\сериалов"""
 
     user = ForeignKeyField(User, backref='searches')
-    command = CharField()
     search_params = TextField()
-    movie_id = IntegerField()
     movie_title = CharField()
     movie_description = TextField()
     rating = FloatField()

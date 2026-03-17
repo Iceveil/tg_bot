@@ -6,6 +6,25 @@ import json
 from config_data.config import API_KEY, BASE_URL
 import pprint
 
+def recursive_func(dct, param):
+    """Рекурсивная функция поиска элемента по вложенным словарям"""
+    if isinstance(dct, dict):
+        if param in dct:
+            return dct[param]
+        for key, value in dct.items():
+            if isinstance(value, (dict, list, tuple)):
+                result = recursive_func(value, param)
+                if result is not None:
+                    return result
+
+    elif isinstance(dct, (list, tuple)):
+        for elem in dct:
+            if isinstance(elem, (dict,list,tuple)):
+                result = recursive_func(elem, param)
+                if result is not None:
+                    return result
+    return None
+
 
 
 def get_search_on_filmsname( filmname: str ):
@@ -14,11 +33,11 @@ def get_search_on_filmsname( filmname: str ):
     url = f'{BASE_URL}/v1.4/movie/search?query={search_query}'
     headers = {'X-API-KEY': f'{API_KEY}'}
 
-
     try:
         response = requests.get(url, headers=headers)
         if response.status_code == 200:
             result = response.json()
+            pprint.pprint(result)
             film_name = result['docs'][0]["name"]
             description = result['docs'][0]['description']
             rate_kp = result['docs'][0]['rating']['kp']
@@ -28,7 +47,7 @@ def get_search_on_filmsname( filmname: str ):
             for name in  result['docs'][0]['genres']:
                 genre = name['name']
                 genre_lst.append(genre)
-            agerating = result['docs'][0]['ageRating']
+            agerating = recursive_func(dct = result, param = 'ageRating')
             poster_url = result['docs'][0]['poster']['url']
             return_list = [film_name, description, rate_kp, rate_imdb, year_produce, genre_lst, agerating, poster_url]
             return return_list
@@ -68,7 +87,7 @@ def search_movie_by_low_budget():
         response = requests.get(url,headers=headers)
         if response.status_code == 200:
             data = response.json()
-            pprint.pprint(data)
+            #pprint.pprint(data)
             return data
         else:
             print(f'Произошла ошибка {response.status_code}')
