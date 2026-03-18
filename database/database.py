@@ -3,6 +3,7 @@ from datetime import datetime
 from config_data.config import DATABASE
 
 
+
 if DATABASE['engine'] == 'sqlite':
     db = SqliteDatabase(DATABASE['name'])
 
@@ -20,22 +21,24 @@ class User(BaseModel):
 
 class SearchHistory:
     """Модель истории поиска фильмов\сериалов"""
-
     user = ForeignKeyField(User, backref='searches')
-    search_params = TextField()
-    movie_title = CharField()
-    movie_description = TextField()
-    rating = FloatField()
-    year = IntegerField()
-    genre = CharField()
-    age_rating = CharField(null=True)
+    film_name = CharField()
+    description = TextField()
+    rate_kp = FloatField()
+    rate_imdb = FloatField()
+    year_produce = IntegerField()
+    genre_lst = CharField()
+    agerating = CharField()
     poster_url = CharField()
-    watched = BooleanField(default=False)
     created_at = DateTimeField(default=datetime.now)
+    watched = BooleanField(default=False)
 
 def init_database():
     db.connect()
     db.create_tables([User, SearchHistory], safe = True)
     db.close()
+
+
+
 
 

@@ -3,6 +3,7 @@ from states.information import UserInfoState
 from telebot.types import Message
 from keyboards.inline.movie_search_keyboard import search_film
 from api.films_api_function import *
+from database.utils.functions import *
 
 
 @bot.message_handler(
@@ -16,6 +17,7 @@ def start_and_choice(message: Message):
     try:
         bot.send_message(message.chat.id, '<b>Привет, я бот для поиска фильмов!</b>\n', parse_mode='HTML')
         bot.set_state(message.from_user.id, UserInfoState.make_choice, message.chat.id)
+        add_user(user_id=message.from_user.id, username=message.from_user.username)
 
         keyboard = search_film()
         if not keyboard:
@@ -64,6 +66,7 @@ def handle_film_name(message: Message):
                                                    f'<b>Рейтинг IMDB:</b> {data[3]}\n<b>Год</b>: {data[4]}\n'
                                                    f'<b>Жанр:</b> { ', '.join(data[5])}\n<b>Разрешен к просмотру с {data[6]} лет</b>',
                              parse_mode='HTML')
+            add_film_history(message.from_user.id ,data)
 
         else:
             bot.send_message(message.chat.id, 'Фильм/сериал не найден :(')
