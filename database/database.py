@@ -19,7 +19,7 @@ class User(BaseModel):
     created_at = DateTimeField(default=datetime.now)
 
 
-class SearchHistory:
+class SearchHistory(BaseModel):
     """Модель истории поиска фильмов\сериалов"""
     user = ForeignKeyField(User, backref='searches')
     film_name = CharField()

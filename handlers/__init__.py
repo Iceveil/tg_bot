@@ -1,1 +1,1 @@
-from handlers import handler
+from . import handler

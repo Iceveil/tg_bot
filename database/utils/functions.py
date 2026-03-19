@@ -12,22 +12,26 @@ def add_user(user_id: int, username: str = None) -> User:
         print(f'Ошибка при добавлении пользователя - {e}')
         return None
 
-def add_film_history(user_id: int,film_data: List) -> SearchHistory:
+
+def add_film_history(user_id: int, film_data: List) -> SearchHistory:
     """Функция добавления найденного фильма в базу данных"""
     try:
         user = User.get(User.user_id == user_id)
+        # ИСПРАВЛЕНО: преобразуем список жанров в строку
+        genre_str = ', '.join(film_data[5]) if isinstance(film_data[5], list) else film_data[5]
+
         search_film = SearchHistory.create(
-        user = user,
-        film_name = film_data[0],
-        description = film_data[1],
-        rate_kp = float(film_data[2]),
-        rate_imdb = float(film_data[3]),
-        year_produce = int(film_data[4]),
-        genre_lst = film_data[5],
-        agerating = film_data[6],
-        poster_url = film_data[7],
-        created_at = datetime.now(),
-        watched = True
+            user=user,
+            film_name=film_data[0],
+            description=film_data[1],
+            rate_kp=float(film_data[2]),
+            rate_imdb=float(film_data[3]),
+            year_produce=int(film_data[4]),
+            genre_lst=genre_str,
+            agerating=str(film_data[6]),
+            poster_url=film_data[7],
+            created_at=datetime.now(),
+            watched=True
         )
         return search_film
     except User.DoesNotExist:
@@ -37,11 +41,28 @@ def add_film_history(user_id: int,film_data: List) -> SearchHistory:
         print(f'Ошибка при добавлении фильма в историю поиска {e}')
         return None
 
+
 def get_all_users() -> List[User]:
     """Функция получения всех пользователей"""
     return list(User.select())
 
-def get_history_for_user(user_id: int) -> List[SearchHistory]:
-    """Функция возвращающая историю поиска пользователя"""
-    user = User.get(User.user_id == user_id)
-    return list(SearchHistory.select().where(SearchHistory.user == user))
+
+def get_history_for_user(user_id: int, limit: int = 10) -> List[SearchHistory]:
+    """Функция возвращает историю поиска пользователя"""
+    try:
+        user = User.get(User.user_id == user_id)
+
+        history = (SearchHistory
+                   .select()
+                   .where(SearchHistory.user == user)
+                   .order_by(SearchHistory.created_at.desc())
+                   .limit(limit))
+
+        return list(history)
+
+    except User.DoesNotExist:
+        print(f"Пользователь с ID {user_id} не найден")
+        return []
+    except Exception as e:
+        print(f"Ошибка при получении истории: {e}")
+        return []
