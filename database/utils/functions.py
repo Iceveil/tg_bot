@@ -77,6 +77,6 @@ def get_history_for_user(user_id: int, limit: int = 10) -> List[SearchHistory]:
         print(f"Ошибка при получении истории: {e}")
         return []
 
-users = get_all_users()
-for  user in users:
-    print(f'{user.user_id} {user.username} {user.created_at}')
+# users = get_all_users()
+# for  user in users:
+#     print(f'{user.user_id} {user.username} {user.created_at}')

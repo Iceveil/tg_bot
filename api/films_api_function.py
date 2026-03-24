@@ -1,10 +1,8 @@
 import requests
-import logging
-from typing import List,Dict,Optional,Any
-from datetime import datetime
-import json
 from config_data.config import API_KEY, BASE_URL
 import pprint
+
+
 
 def recursive_func(dct, param):
     """Рекурсивная функция поиска элемента по вложенным словарям"""
@@ -38,18 +36,22 @@ def get_search_on_filmsname( filmname: str ):
         if response.status_code == 200:
             result = response.json()
             pprint.pprint(result)
+
             film_name = result['docs'][0]["name"]
             description = result['docs'][0]['description']
             rate_kp = result['docs'][0]['rating']['kp']
             rate_imdb = result['docs'][0]['rating']['imdb']
             year_produce = result['docs'][0]['year']
             genre_lst = []
+
             for name in  result['docs'][0]['genres']:
                 genre = name['name']
                 genre_lst.append(genre)
+
             agerating = recursive_func(dct = result, param = 'ageRating')
             poster_url = result['docs'][0]['poster']['url']
             return_list = [film_name, description, rate_kp, rate_imdb, year_produce, genre_lst, agerating, poster_url]
+
             return return_list
 
         else:
@@ -58,9 +60,9 @@ def get_search_on_filmsname( filmname: str ):
         print(f'Произошла ошибка {e}')
 
 
-def search_movie_by_rating(first_number: str, second_number: str):
+def search_movie_by_rating(first_number: float, second_number: float):
     """Функция, выполняющая запрос по фильмам и сериалам на основании введённого рейтинга пользователем"""
-    search_query = f'{first_number}-{second_number}'
+    search_query = f'{str(first_number)}-{str(second_number)}'
     url = f'{BASE_URL}/v1.4/movie?rating.kp={search_query}&limit=250'
     headers = {'X-API-KEY': f'{API_KEY}'}
     try:
@@ -74,7 +76,6 @@ def search_movie_by_rating(first_number: str, second_number: str):
             print(f'Произошла ошибка {response.status_code}')
     except requests.exceptions.RequestException as e:
         print(f'Произошла ошибка {e}')
-
 
 
 

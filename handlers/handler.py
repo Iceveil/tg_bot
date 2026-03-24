@@ -5,6 +5,8 @@ from keyboards.inline.movie_search_keyboard import search_film
 from api.films_api_function import *
 from database.utils.functions import *
 from database.database import *
+from keyboards.inline.films_list import films_keyboard
+from api.utils.formated_movie import format_movie
 
 
 @bot.message_handler(
@@ -87,15 +89,7 @@ def handle_film_name(message: Message):
         bot.send_message(message.chat.id, f'Ошибка при поиске: {e}')
     finally:
         bot.delete_state(message.from_user.id, message.chat.id)
-    #     pass
-    # elif callback.data == 'search on range':
-    #     pass
-    # elif callback.data == 'search with low budget':
-    #     pass
-    # elif callback.data == 'search with high budget':
-    #     pass
-    # elif callback.data == 'history':
-    #     pass
+
 
 @bot.callback_query_handler(func=lambda call: call.data == 'history')
 def show_user_history(call: CallbackQuery):
@@ -130,3 +124,127 @@ def show_user_history(call: CallbackQuery):
             call.message.chat.id,
             f"Ошибка при загрузке истории: {e}"
         )
+
+@bot.callback_query_handler(func=lambda call: call.data == 'search on range')
+def callback_message_2(call: CallbackQuery):
+    try:
+        chat_id = call.message.chat.id if call.message else call.from_user.id
+        bot.send_message(call.message.chat.id, 'Введите границы рейтинга через дефис\nПример: 8-10')
+        bot.set_state(call.from_user.id, UserInfoState.waiting_film_range, chat_id)
+        bot.answer_callback_query(call.id)
+    except Exception as e:
+        bot.send_message(call.from_user.id, f"Ошибка: {e}")
+
+@bot.message_handler(state=UserInfoState.waiting_film_range)
+def handle_film_range(message: Message):
+    """Запрашивает у пользователя рейтинг через дефис и выдает список с фильмами"""
+    try:
+        film_range = message.text.strip().split('-')
+        if not film_range:
+            bot.send_message(message.chat.id, 'Название должно содержать две цифры через дефис!')
+            return
+
+        min_rating = film_range[0]
+        max_rating = film_range[1]
+        try:
+            min_rating = float(min_rating)
+            max_rating = float(max_rating)
+        except ValueError:
+            bot.send_message(message.chat.id, 'Рейтинг должен быть числом!')
+            return
+
+
+        data = search_movie_by_rating(min_rating, max_rating)
+        page = int(data['page'])
+        keyboard = films_keyboard(page, data['docs'])
+
+        user_data = {
+            'last_search_params': {'min_rating': min_rating, 'max_rating': max_rating},
+            'last_search_results': data}
+        bot.current_states.set_data(message.from_user.id, message.chat.id, user_data)
+
+        bot.send_message(
+            message.chat.id,
+            f'<b>Список фильмов. Страница: {page}</b>',
+            reply_markup=keyboard,
+            parse_mode='HTML'
+            )
+
+    except Exception as e:
+        print(f'Непредвиденная ошибка {e}')
+    finally:
+        bot.delete_state(message.from_user.id, message.chat.id)
+
+
+@bot.callback_query_handler(func=lambda call: call.data.startswith('movie_'))
+def handle_movie_selection(call):
+    """Обрабатывает нажатие на кнопку с фильмом"""
+    try:
+        movie_id = int(call.data.split('_')[1])
+
+        user_data = bot.current_states.get_state(call.from_user.id, call.message.chat.id)
+        movie_data = user_data['last_search_results']['docs']
+
+        selected_movie = None
+        for movie in movie_data:
+            if movie['id'] == movie_id:
+                selected_movie = movie
+                break
+
+        if not selected_movie:
+            bot.answer_callback_query(call.id, 'Фильм не найден.', show_alert=True)
+            return
+
+        movie_info = format_movie(selected_movie)
+        bot.send_photo(
+            chat_id=call.message.chat.id,
+            photo=movie_info[7],
+            parse_mode='HTML'
+            )
+
+        bot.send_message(
+            call.message.chat.id,
+            f'<b>Фильм:</b> <i>{movie_info[0]}</i>\n'
+            f'<b>Описание:</b> <i>{movie_info[1]}</i>\n'
+            f'<b>Рейтинг Кинопоиск:</b> {movie_info[2]}\n'
+            f'<b>Рейтинг IMDB:</b> {movie_info[3]}\n'
+            f'<b>Год:</b> {movie_info[4]}\n'
+            f'<b>Жанр:</b> {", ".join(movie_info[5])}\n'
+            f'<b>Разрешен к просмотру с {movie_info[6]} лет</b>',
+            parse_mode='HTML'
+        )
+
+        bot.answer_callback_query(call.id)
+
+    except Exception as e:
+        print(f'Ошибка при обработке выбора фильма: {e}')
+        bot.answer_callback_query(call.id, 'Произошла ошибка при получении информации о фильме.', show_alert=True)
+
+
+@bot.callback_query_handler(func=lambda call: call.data.startswith('page_'))
+def handle_page_navigation(call):
+    """Обработка переключения страниц"""
+    try:
+        page = int(call.data.split('_')[1])
+        user_data = bot.current_states.get_data(call.from_user.id, call.message.chat.id)
+        params = user_data['last_search_params']
+        data = search_movie_by_rating(params['min_rating'], params['max_rating'])
+        data['page'] = page
+
+        keyboard = films_keyboard(page, data['docs'])
+
+        bot.edit_message_reply_markup(
+            chat_id=call.message.chat.id,
+            message_id=call.message.message_id,
+            reply_markup=keyboard
+        )
+        bot.answer_callback_query(call.id)
+
+    except Exception as e:
+        print(f'Ошибка при переключении страницы: {e}')
+        bot.answer_callback_query(call.id, 'Произошла ошибка при переключении страницы.', show_alert=True)
+
+
+
+
+
