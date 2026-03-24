@@ -75,7 +75,7 @@ def search_movie_by_rating(first_number: str, second_number: str):
     except requests.exceptions.RequestException as e:
         print(f'Произошла ошибка {e}')
 
-search_movie_by_rating('8', '10')
+
 
 
 def search_movie_by_low_budget():

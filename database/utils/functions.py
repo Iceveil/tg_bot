@@ -6,7 +6,7 @@ from datetime import datetime
 def add_user(user_id: int, username: str = None) -> User:
     """Функция добавления нового пользователя в базу данных"""
     try:
-        user = User.create(user_id=user_id, username=username)
+        user = User.get_or_create(user_id=user_id, username=username)
         return user
     except IntegrityError as e:
         print(f'Ошибка при добавлении пользователя - {e}')
@@ -44,8 +44,18 @@ def add_film_history(user_id: int, film_data: List) -> SearchHistory:
 
 def get_all_users() -> List[User]:
     """Функция получения всех пользователей"""
-    return list(User.select())
-
+    try:
+        if not db.is_connection_usable():  # Проверяем, что соединение активно
+            db.connect()
+        with db.atomic():
+            users = list(User.select())
+            return users
+    except OperationalError as e:
+        print(f"Ошибка подключения к БД: {e}")
+        return []
+    except Exception as e:
+        print(f"Неожиданная ошибка при получении пользователей: {e}")
+        return []
 
 def get_history_for_user(user_id: int, limit: int = 10) -> List[SearchHistory]:
     """Функция возвращает историю поиска пользователя"""
@@ -66,3 +76,7 @@ def get_history_for_user(user_id: int, limit: int = 10) -> List[SearchHistory]:
     except Exception as e:
         print(f"Ошибка при получении истории: {e}")
         return []
+
+users = get_all_users()
+for  User in users:
+    print(f'{User.user_id} {User.username} {User.created_at}')
