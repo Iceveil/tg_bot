@@ -11,10 +11,10 @@ def films_keyboard(page: int, movies: list) -> InlineKeyboardMarkup:
 
     for i, movie in enumerate(current_movies):
 
-        if movie.get('name'):
-            movie_name = movie.get('name', movie['name'])
+        if movie.get('alternativeName'):
+            movie_name = movie.get('alternativeName', movie['alternativeName'])
         else:
-            movie_name = movie['alternativeName']
+            movie_name = movie['name']
 
         callback_data = f'movie_{start_idx + i}'
         button = InlineKeyboardButton(

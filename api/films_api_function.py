@@ -35,7 +35,7 @@ def get_search_on_filmsname( filmname: str ):
         response = requests.get(url, headers=headers)
         if response.status_code == 200:
             result = response.json()
-            pprint.pprint(result)
+            #pprint.pprint(result)
 
             film_name = result['docs'][0]["name"]
             description = result['docs'][0]['description']
@@ -88,7 +88,7 @@ def search_movie_by_low_budget():
         response = requests.get(url,headers=headers)
         if response.status_code == 200:
             data = response.json()
-            pprint.pprint(data)
+            #pprint.pprint(data)
             return data
         else:
             print(f'Произошла ошибка {response.status_code}')
@@ -105,7 +105,7 @@ def search_movie_by_high_budget():
         response = requests.get(url, headers=headers)
         if response.status_code == 200:
             data = response.json()
-            pprint.pprint(data)
+            #pprint.pprint(data)
             return data
         else:
             print(f'Произошла ошибка {response.status_code}')

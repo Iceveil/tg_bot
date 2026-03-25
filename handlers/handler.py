@@ -9,6 +9,8 @@ from keyboards.inline.films_list import films_keyboard
 from api.utils.formated_movie import format_movie
 
 
+user_temp_data = {} #Временный глобальный словарь
+
 @bot.message_handler(
     func=lambda message: (
             message.text.strip().lower() in ['start', 'hello', 'privet', 'старт', 'привет', 'запустить']
@@ -155,13 +157,15 @@ def handle_film_range(message: Message):
 
 
         data = search_movie_by_rating(min_rating, max_rating)
-        page = int(data['page'])
+        page = int(data.get('page',1)-1)
         keyboard = films_keyboard(page, data['docs'])
 
-        user_data = {
+        user_id = message.from_user.id
+        user_temp_data[user_id] = {
             'last_search_params': {'min_rating': min_rating, 'max_rating': max_rating},
-            'last_search_results': data}
-        bot.current_states.set_data(message.from_user.id, message.chat.id, user_data)
+            'last_search_results': data,
+            'chat_id': message.chat.id
+        }
 
         bot.send_message(
             message.chat.id,
@@ -181,13 +185,14 @@ def handle_movie_selection(call):
     """Обрабатывает нажатие на кнопку с фильмом"""
     try:
         movie_id = int(call.data.split('_')[1])
+        user_id = call.from_user.id
 
-        user_data = bot.current_states.get_state(call.from_user.id, call.message.chat.id)
+        user_data = user_temp_data.get(user_id)
         movie_data = user_data['last_search_results']['docs']
 
         selected_movie = None
-        for movie in movie_data:
-            if movie['id'] == movie_id:
+        for index,movie in enumerate(movie_data):
+            if index == movie_id:
                 selected_movie = movie
                 break
 
@@ -196,11 +201,14 @@ def handle_movie_selection(call):
             return
 
         movie_info = format_movie(selected_movie)
-        bot.send_photo(
-            chat_id=call.message.chat.id,
-            photo=movie_info[7],
-            parse_mode='HTML'
-            )
+
+        if movie_info[7]:
+            bot.send_photo(
+                chat_id=call.message.chat.id,
+                photo=movie_info[7],
+                parse_mode='HTML'
+                )
+
 
         bot.send_message(
             call.message.chat.id,
@@ -209,7 +217,7 @@ def handle_movie_selection(call):
             f'<b>Рейтинг Кинопоиск:</b> {movie_info[2]}\n'
             f'<b>Рейтинг IMDB:</b> {movie_info[3]}\n'
             f'<b>Год:</b> {movie_info[4]}\n'
-            f'<b>Жанр:</b> {", ".join(movie_info[5])}\n'
+            f'<b>Жанр:</b> {"".join(movie_info[5])}\n'
             f'<b>Разрешен к просмотру с {movie_info[6]} лет</b>',
             parse_mode='HTML'
         )
@@ -225,13 +233,10 @@ def handle_movie_selection(call):
 def handle_page_navigation(call):
     """Обработка переключения страниц"""
     try:
+        user_id = call.from_user.id
         page = int(call.data.split('_')[1])
-        user_data = bot.current_states.get_data(call.from_user.id, call.message.chat.id)
-        params = user_data['last_search_params']
-        data = search_movie_by_rating(params['min_rating'], params['max_rating'])
-        data['page'] = page
-
-        keyboard = films_keyboard(page, data['docs'])
+        user_data = user_temp_data.get(user_id)
+        keyboard = films_keyboard(page, user_data['last_search_results']['docs'])
 
         bot.edit_message_reply_markup(
             chat_id=call.message.chat.id,
