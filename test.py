@@ -1,6 +1,6 @@
 from database.database import *
 from typing import List
-from datetime import datetime
+
 
 
 def get_all_users() -> List[User]:
@@ -20,4 +20,4 @@ def get_all_users() -> List[User]:
 
 users = get_all_users()
 for user in users:
-    print(user.user_id, user.username, user.created_at)
+    print(f'ID: {user.user_id}, Username: {user.username}, Created at: {user.created_at}')
