@@ -3,6 +3,7 @@ from typing import List
 from datetime import datetime
 
 
+
 def add_user(user_id: int, username: str = None) -> User:
     """Функция добавления нового пользователя в базу данных"""
     try:
@@ -17,7 +18,6 @@ def add_film_history(user_id: int, film_data: List) -> SearchHistory:
     """Функция добавления найденного фильма в базу данных"""
     try:
         user = User.get(User.user_id == user_id)
-        # ИСПРАВЛЕНО: преобразуем список жанров в строку
         genre_str = ', '.join(film_data[5]) if isinstance(film_data[5], list) else film_data[5]
 
         search_film = SearchHistory.create(
