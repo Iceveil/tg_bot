@@ -23,13 +23,13 @@ def add_film_history(user_id: int, film_data: List) -> SearchHistory:
         search_film = SearchHistory.create(
             user=user,
             film_name=film_data[0],
-            description=film_data[1],
+            description=film_data[1] if film_data[1] else 'Описания нет',
             rate_kp=float(film_data[2]),
             rate_imdb=float(film_data[3]),
             year_produce=int(film_data[4]),
             genre_lst=genre_str,
-            agerating=str(film_data[6]),
-            poster_url=film_data[7],
+            agerating=str(film_data[6]) if film_data[6] else 'Не указан',
+            poster_url=film_data[7] if film_data[7] else 'Без постера',
             created_at=datetime.now(),
             watched=True
         )
