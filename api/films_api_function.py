@@ -1,7 +1,8 @@
 import requests
 from config_data.config import API_KEY, BASE_URL
 import pprint
-
+from pydantic import BaseModel
+from typing import Optional, List, Dict
 
 
 def recursive_func(dct, param):
@@ -37,28 +38,31 @@ def get_search_on_filmsname( filmname: str ):
             result = response.json()
             #pprint.pprint(result)
 
-            film_name = result['docs'][0]["name"]
-            description = result['docs'][0]['description']
-            rate_kp = result['docs'][0]['rating']['kp']
-            rate_imdb = result['docs'][0]['rating']['imdb']
-            year_produce = result['docs'][0]['year']
-            genre_lst = []
 
-            for name in  result['docs'][0]['genres']:
-                genre = name['name']
-                genre_lst.append(genre)
+            class Rating(BaseModel):
+                kp: Optional[float]
+                imdb: Optional[float]
 
-            agerating = recursive_func(dct = result, param = 'ageRating')
-            poster_url = result['docs'][0]['poster']['url']
-            return_list = [film_name, description, rate_kp, rate_imdb, year_produce, genre_lst, agerating, poster_url]
 
-            return return_list
+            class Film(BaseModel):
+                name: Optional[str]
+                description: Optional[str]
+                rating: Optional[Rating]
+                year: Optional[int]
+                genres: Optional[List]
+                ageRating: Optional[int]
+                poster: Optional[Dict]
+
+            film = Film(**result['docs'][0])
+            return film
 
         else:
             print(f'Произошла ошибка {response.status_code}')
     except requests.exceptions.RequestException as e:
         print(f'Произошла ошибка {e}')
 
+
+# print(get_search_on_filmsname('Интерстеллар'))
 
 def search_movie_by_rating(first_number: float, second_number: float):
     """Функция, выполняющая запрос по фильмам и сериалам на основании введённого рейтинга пользователем"""
@@ -69,7 +73,7 @@ def search_movie_by_rating(first_number: float, second_number: float):
         response = requests.get(url, headers=headers)
         if response.status_code == 200:
             data = response.json()
-            pprint.pprint(data)
+            #pprint.pprint(data)
             return data
 
         else:

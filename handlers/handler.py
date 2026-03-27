@@ -6,8 +6,6 @@ from api.films_api_function import *
 from database.utils.functions import *
 from keyboards.inline.films_list import films_keyboard
 from api.utils.formated_movie import format_movie
-from telebot.handler_backends import State, StatesGroup
-from telebot.storage import StateMemoryStorage
 
 
 
@@ -62,10 +60,25 @@ def handle_film_name(message: Message):
             return
 
         data = get_search_on_filmsname(film_name)
+        photo = data.poster.get('url') if data.poster.get('url') else data.poster.get('previewUrl')
         if data:
             bot.send_photo(
                 chat_id=message.chat.id,
-                photo=data[7],
+                photo=photo,
+            )
+
+            genres = [elem['name'] for elem in data.genres ]
+
+            bot.send_message(
+                message.chat.id,
+                f'<b>Фильм:</b> <i>{data.name}</i>\n'
+                f'<b>Описание:</b> <i>{data.description}</i>\n'
+                f'<b>Рейтинг Кинопоиск:</b> {data.rating.kp}\n'
+                f'<b>Рейтинг IMDB:</b> {data.rating.imdb}\n'
+                f'<b>Год:</b> {data.year}\n'
+                f'<b>Жанр:</b> {", ".join(genres)}\n'
+                f'<b>Разрешен к просмотру с {data.ageRating} лет</b>',
+                parse_mode='HTML'
             )
 
             # Сохраняем в историю
@@ -75,17 +88,6 @@ def handle_film_name(message: Message):
             if film_record:
                 print(f"Фильм '{film_record.film_name}' сохранен (ID: {film_record.id})")
 
-            bot.send_message(
-                message.chat.id,
-                f'<b>Фильм:</b> <i>{data[0]}</i>\n'
-                f'<b>Описание:</b> <i>{data[1]}</i>\n'
-                f'<b>Рейтинг Кинопоиск:</b> {data[2]}\n'
-                f'<b>Рейтинг IMDB:</b> {data[3]}\n'
-                f'<b>Год:</b> {data[4]}\n'
-                f'<b>Жанр:</b> {", ".join(data[5])}\n'
-                f'<b>Разрешен к просмотру с {data[6]} лет</b>',
-                parse_mode='HTML'
-            )
         else:
             bot.send_message(message.chat.id, 'Фильм/сериал не найден :(')
     except Exception as e:
@@ -205,7 +207,7 @@ def handle_movie_selection(call):
 
         movie_info = format_movie(selected_movie)
 
-        film_record = add_film_history(call.from_user.id, movie_info)
+        film_record = add_film_history_list(call.from_user.id, movie_info)
 
         if film_record:
             print(f"Фильм '{film_record.film_name}' сохранен (ID: {film_record.id})")
