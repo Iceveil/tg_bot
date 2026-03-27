@@ -172,7 +172,7 @@ def handle_film_range(message: Message):
 
         bot.send_message(
             message.chat.id,
-            f'<b>Список фильмов. Страница: {page}</b>',
+            f'<b>Список фильмов.</b>',
             reply_markup=keyboard,
             parse_mode='HTML'
             )
